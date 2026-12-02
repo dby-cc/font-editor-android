@@ -114,12 +114,17 @@ fun CharsScreen(
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                TextButton(onClick = { state.replacePreviewText = "0123456789" }) { Text("数字") }
-                                TextButton(onClick = { state.replacePreviewText = "abcdefghijklmnopqrstuvwxyz" }) { Text("小写") }
-                                TextButton(onClick = { state.replacePreviewText = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" }) { Text("大写") }
-                                TextButton(onClick = { state.replacePreviewText = ",.!?:;()[]{}@#%&+-=*/，。！？：；、“”《》" }) { Text("符号") }
+                                TextButton(onClick = { appendPreset(state, "0123456789") }) { Text("+数字") }
+                                TextButton(onClick = { appendPreset(state, "abcdefghijklmnopqrstuvwxyz") }) { Text("+小写") }
+                                TextButton(onClick = { appendPreset(state, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") }) { Text("+大写") }
+                                TextButton(onClick = { appendPreset(state, ",.!?:;()[]{}@#%&+-=*/，。！？：；、“”《》") }) { Text("+符号") }
                                 TextButton(onClick = { state.replacePreviewText = "" }) { Text("清空") }
                             }
+                            Text(
+                                "点 +数字 / +小写 等可累加多组字符，重复字符自动去重，不会清掉已输入的内容",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                             Text(
                                 "输入 ${inputCps.size} 个字符，两支字体都有字形的 ${inputHit.size} 个",
                                 style = MaterialTheme.typography.labelSmall,
@@ -363,6 +368,18 @@ fun CharsScreen(
             }
         }
     }
+}
+
+/** 把一组预设字符累加进替换范围：保留已有内容、按字符去重、遵守 120 字上限。 */
+private fun appendPreset(state: AppState, addition: String) {
+    val sb = StringBuilder(state.replacePreviewText)
+    val seen = HashSet<Char>(sb.length + addition.length)
+    for (c in sb) seen.add(c)
+    for (c in addition) {
+        if (sb.length >= 120) break
+        if (seen.add(c)) sb.append(c)
+    }
+    state.replacePreviewText = sb.toString()
 }
 
 /** 自动命名：原字体-改替换源-范围.ttf，例如「1-改2-数字.ttf」 */
